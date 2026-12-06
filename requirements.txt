@@ -13,3 +13,4 @@ streamlit
 pymupdf
 fastapi
 uvicorn
+huggingface_hub
