@@ -4,4 +4,5 @@ venv/
 __pycache__/
 *.pyc
 chroma_db/
-data/
+data/*
+!data/astronomy_dataset.csv

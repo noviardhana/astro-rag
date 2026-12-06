@@ -120,16 +120,40 @@ def render_actions(index: int, msg: dict) -> None:
                 st.rerun()
 
 
-@st.cache_resource(show_spinner="Memuat koleksi ChromaDB, model embedding, dan indeks BM25...")
+
+@st.cache_resource(show_spinner="Menyiapkan database RAG...")
 def load_collection():
-    """Loaded once per server session (not on every interaction)."""
     from astro_rag.bm25 import get_bm25_index
     from astro_rag.embedding import get_embed_model
-    from astro_rag.vector_store import get_collection
+    from astro_rag.vector_store import CollectionMissing, get_collection
+    from astro_rag.pipeline import run_index
 
-    collection = get_collection()
-    get_embed_model()               # warm up the model so the first question is not slow
-    get_bm25_index(collection)      # build the keyword index once
+    try:
+        # Coba gunakan database yang sudah tersedia
+        collection = get_collection()
+
+        if collection.count() == 0:
+            raise CollectionMissing("Koleksi kosong.")
+
+    except CollectionMissing:
+        # Pastikan dataset tersedia sebelum indexing
+        if not cfg.DATASET_PATH.exists():
+            raise FileNotFoundError(
+                f"Dataset tidak ditemukan: {cfg.DATASET_PATH}. "
+                "Sediakan dataset CSV terlebih dahulu."
+            )
+
+        # Bangun database dari dataset yang tersedia
+        collection = run_index(
+            input_path=cfg.DATASET_PATH,
+            reset=True,
+            update=False,
+        )
+
+    # Warm up model dan indeks BM25
+    get_embed_model()
+    get_bm25_index(collection)
+
     return collection
 
 
