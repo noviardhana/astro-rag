@@ -1,0 +1,15 @@
+requests
+pandas
+numpy
+tqdm
+python-dotenv
+torch
+sentence-transformers
+chromadb
+langchain-text-splitters
+langchain-core
+google-genai
+streamlit
+pymupdf
+fastapi
+uvicorn

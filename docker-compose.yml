@@ -1,0 +1,27 @@
+# docker compose up                       -> web app on :8501 and API on :8000
+# docker compose run --rm app python main.py index   -> run any CLI command inside the image
+services:
+  app:
+    build: .
+    ports: ["8501:8501"]
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ./chroma_db:/app/chroma_db
+      - hf-cache:/models
+  api:
+    build: .
+    command: ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["8000:8000"]
+    env_file: .env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+    volumes:
+      - ./data:/app/data
+      - ./chroma_db:/app/chroma_db
+      - hf-cache:/models
+volumes:
+  hf-cache:

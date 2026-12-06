@@ -1,0 +1,12 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+requests
+pandas
+numpy
+tqdm
+python-dotenv
+sentence-transformers
+chromadb==1.5.9
+langchain-text-splitters
+langchain-core
+google-genai
