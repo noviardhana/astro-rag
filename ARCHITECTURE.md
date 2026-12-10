@@ -41,31 +41,18 @@ evaluate:  retrieval metrics (no LLM)  +  answer quality (LLM judge)  +  citatio
 
 | Group | Module | Role |
 |---|---|---|
-| Collect | `config.py` | paths, constants, ADS topics, lazy API clients |
-| | `ads_client.py` | Stage 1: ADS per decade, incremental collect, arXiv id lookup |
-| | `ads_cache.py` | per-(topic, year window) cache; skip / delta / fetch policy |
+| Core | `config.py` | paths, constants, ADS topics, lazy API clients, logging setup |
+| | `search_types.py` | `SearchFilters` (topic, year, min citations), `Hit`, `to_int` |
+| | `llm.py` | Gemini wrapper (retries, JSON mode, streaming) |
+| Collect | `ads.py` | Stage 1: ADS per decade, per-window cache (skip / delta / fetch), arXiv id lookup, citation counts (`data/citation_counts.json`), BibTeX export |
 | | `fulltext.py` | optional arXiv PDF → clean text, cached, resumable |
-| Index | `preprocessing.py` | Stage 2: clean text, combine title + abstract + keywords |
-| | `chunking.py` | Stage 3: chunks + metadata (incl. `section`) |
-| | `embedding.py` | Stage 4: multilingual SentenceTransformer (E5 prefixes) |
-| | `vector_store.py` | Stage 5: ChromaDB (cosine), model/schema check |
-| Retrieve | `search_types.py` | `SearchFilters` (topic, year, min citations), `Hit` |
-| | `bm25.py` | own BM25 implementation |
-| | `reranker.py` | cross-encoder reranker |
-| | `retrieval.py` | Stage 6a: dense + BM25 → RRF → rerank → boosts |
-| Answer | `llm.py` | Gemini wrapper (retries, JSON mode, streaming) |
-| | `conversation.py` | rewrites follow-ups into standalone questions |
-| | `rag.py` | Stage 6b: prompt → Gemini → `RagAnswer` + `Source` |
-| Extras | `citation_counts.py` | ADS counts in `data/citation_counts.json` |
-| | `bibtex.py` | BibTeX export via ADS |
-| | `feedback.py` | 👍/👎 log (`data/feedback.jsonl`) |
-| | `logging_setup.py` | central logging config |
+| Index | `indexing.py` | Stages 2-5: clean text, chunking (+ `section` metadata), multilingual E5 embedding, ChromaDB (cosine, model/schema check) |
+| Retrieve | `retrieval.py` | Stage 6a: own BM25, cross-encoder reranker, dense + BM25 → RRF → rerank → boosts |
+| Answer | `rag.py` | Stage 6b: follow-up rewriting, citation check, prompt → Gemini → `RagAnswer` + `Source` |
+| Extras | `feedback.py` | 👍/👎 log (`data/feedback.jsonl`) |
 | Evaluate | `testset.py` | load / validate test set |
-| | `retrieval_eval.py` | hit@k, precision@k, nDCG@k, MRR, recall@k |
-| | `judge.py` | LLM judge: faithfulness, answer relevancy |
-| | `citations.py` | checks every `[n]` points to a provided paper |
-| | `evaluation.py` | Stage 7: runs all, writes CSV / JSON |
-| | `pipeline.py` | orchestrates collect / fulltext / index |
+| | `evaluation.py` | Stage 7: retrieval metrics (hit@k, precision@k, nDCG@k, MRR, recall@k), LLM judge (faithfulness, relevancy), citation check, CSV / JSON output |
+| Orchestrate | `pipeline.py` | collect / fulltext / citations / index |
 
 ## Hybrid search & reranker
 
