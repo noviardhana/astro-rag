@@ -7,6 +7,8 @@ import re
 import time
 from typing import Iterator
 
+import httpx
+
 from . import config as cfg
 
 log = logging.getLogger(__name__)
@@ -52,6 +54,8 @@ def _generate_once(
                 time.sleep(wait)
                 continue
             raise LLMError(str(e)) from e
+        except httpx.HTTPError as e:                      # jaringan putus / timeout
+            raise LLMError(f"Gangguan jaringan: {e}") from e
     raise LLMError("Gemini: percobaan ulang habis.")
 
 
@@ -92,10 +96,12 @@ def _stream_once(
                 time.sleep(wait)
                 continue
             raise LLMError(str(e)) from e
+        except httpx.HTTPError as e:                      # jaringan putus / timeout
+            raise LLMError(f"Gangguan jaringan: {e}") from e
     raise LLMError("Gemini: percobaan ulang habis.")
 
 def _candidates(model_name: str) -> list[str]:
-    if model_name != cfg.GEMINI_MODEL:      # judge tidak punya cadangan
+    if model_name != cfg.GEMINI_MODEL:      # model pilihan sendiri: tanpa cadangan
         return [model_name]
     return [model_name, *[m for m in cfg.GEMINI_FALLBACKS if m != model_name]]
 
@@ -103,7 +109,9 @@ def _candidates(model_name: str) -> list[str]:
 def generate_text(prompt: str, model_name: str = cfg.GEMINI_MODEL, **kwargs) -> str:
     """Try `model_name`, then each fallback model, until one succeeds."""
     last: LLMError | None = None
-    for m in _candidates(model_name):
+    # json_output hanya dipakai judge: jangan diam-diam menilai dengan model lain
+    models = [model_name] if kwargs.get("json_output") else _candidates(model_name)
+    for m in models:
         try:
             return _generate_once(prompt, m, **kwargs)
         except LLMError as e:

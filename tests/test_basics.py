@@ -25,6 +25,11 @@ def test_year_int():
     assert _year_int("1999") == 1999 and _year_int("1999.0") == 1999
     assert _year_int(None) == 0 and _year_int("abc") == 0 and _year_int("12") == 0
 
+def test_to_int():
+    from astro_rag.search_types import to_int
+    assert to_int("1999.0") == 1999
+    assert to_int(None) == 0 and to_int("abc") == 0 and to_int(-3) == 0
+
 
 def test_chunk_from_content_metadata_and_section():
     df = pd.DataFrame({"bibcode": ["A", "B"], "title": ["t1", "t2"], "year": ["2001", "bad"],

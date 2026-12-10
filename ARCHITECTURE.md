@@ -41,18 +41,18 @@ evaluate:  retrieval metrics (no LLM)  +  answer quality (LLM judge)  +  citatio
 
 | Group | Module | Role |
 |---|---|---|
-| Core | `config.py` | paths, constants, ADS topics, lazy API clients, logging setup |
-| | `search_types.py` | `SearchFilters` (topic, year, min citations), `Hit`, `to_int` |
-| | `llm.py` | Gemini wrapper (retries, JSON mode, streaming) |
-| Collect | `ads.py` | Stage 1: ADS per decade, per-window cache (skip / delta / fetch), arXiv id lookup, citation counts (`data/citation_counts.json`), BibTeX export |
+| Config | `config.py` | paths, constants, ADS topics, lazy API clients, logging setup |
+| Collect | `ads.py` | Stage 1: ADS per decade, incremental cache, arXiv id lookup, citation counts, BibTeX export |
 | | `fulltext.py` | optional arXiv PDF → clean text, cached, resumable |
-| Index | `indexing.py` | Stages 2-5: clean text, chunking (+ `section` metadata), multilingual E5 embedding, ChromaDB (cosine, model/schema check) |
-| Retrieve | `retrieval.py` | Stage 6a: own BM25, cross-encoder reranker, dense + BM25 → RRF → rerank → boosts |
-| Answer | `rag.py` | Stage 6b: follow-up rewriting, citation check, prompt → Gemini → `RagAnswer` + `Source` |
-| Extras | `feedback.py` | 👍/👎 log (`data/feedback.jsonl`) |
+| Index | `indexing.py` | Stages 2–5: cleaning, chunking, embedding (E5), ChromaDB with model/schema check |
+| Retrieve | `search_types.py` | `SearchFilters`, `Hit`, `to_int` |
+| | `retrieval.py` | Stage 6a: dense + BM25 → RRF → rerank → boosts |
+| Answer | `llm.py` | Gemini wrapper (retries, JSON mode, streaming) |
+| | `rag.py` | Stage 6b: follow-up rewriting, prompt → Gemini, `[n]` citation check |
 | Evaluate | `testset.py` | load / validate test set |
-| | `evaluation.py` | Stage 7: retrieval metrics (hit@k, precision@k, nDCG@k, MRR, recall@k), LLM judge (faithfulness, relevancy), citation check, CSV / JSON output |
-| Orchestrate | `pipeline.py` | collect / fulltext / citations / index |
+| | `evaluation.py` | Stage 7: retrieval metrics, LLM judge, writes CSV / JSON |
+| Other | `pipeline.py` | orchestrates collect / fulltext / index / citations |
+| | `feedback.py` | 👍/👎 log (`data/feedback.jsonl`) |
 
 ## Hybrid search & reranker
 

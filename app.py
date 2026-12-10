@@ -135,6 +135,11 @@ def load_collection():
                 local_dir=str(cfg.CHROMA_DIR),      # sesuaikan dengan nama di config.py
                 token=os.getenv("HF_TOKEN"),
             )
+            # Chroma sudah membuka folder ini sebelum unduhan; buang cache agar file baru terbaca.
+            from chromadb.api.client import SharedSystemClient
+            from astro_rag import indexing
+            indexing._clients.clear()
+            SharedSystemClient.clear_system_cache()
             collection = get_collection()
             if collection.count() == 0:
                 raise CollectionMissing("Koleksi kosong setelah unduh.")
@@ -181,7 +186,7 @@ with st.sidebar:
                          help="Menggabungkan pencarian makna dengan pencarian kata kunci (nama objek, istilah).")
     rerank = st.checkbox("Reranker (cross-encoder)", value=True,
                          help="Mengurutkan ulang kandidat agar lebih akurat. Lebih lambat; unduhan model sekali di awal.")
-    model_name = st.text_input("Model Gemini", value=cfg.GEMINI_MODEL)
+    model_name = st.text_input("Model Gemini", value=cfg.GEMINI_MODEL).strip() or cfg.GEMINI_MODEL
 
     st.subheader("⚖️ Pembobotan")
     recency_weight = st.slider("Bobot kebaruan", 0.0, 1.0, 0.0, 0.05,
@@ -216,7 +221,7 @@ filters = SearchFilters(
     topic=topic,
     year_from=None if in_full_range else year_from,
     year_to=None if in_full_range else year_to,
-    min_citations=int(min_citations) or None,
+    min_citations=int(min_citations or 0) or None,
 )
 
 # ─────────────────────────────────────────────

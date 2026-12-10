@@ -69,12 +69,13 @@ def submit(message, history, meta, n_results, topic, year_from, year_to, recency
         return
 
     history.append({"role": "user", "content": message})
-    in_full_range = (int(year_from), int(year_to)) == FULL_RANGE
+    year_from, year_to = sorted((int(year_from), int(year_to)))   # terbalik -> ditukar
+    in_full_range = (year_from, year_to) == FULL_RANGE
     filters = SearchFilters(
         topic=topic or None,
-        year_from=None if in_full_range else int(year_from),
-        year_to=None if in_full_range else int(year_to),
-        min_citations=int(min_citations) or None,
+        year_from=None if in_full_range else year_from,
+        year_to=None if in_full_range else year_to,
+        min_citations=int(min_citations or 0) or None,
     )
     model_name = (model_name or "").strip() or cfg.GEMINI_MODEL
     try:
