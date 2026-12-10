@@ -124,6 +124,7 @@ GEMINI_MODEL = os.getenv("MODEL_GEMINI", "gemini-2.5-flash")
 # Model used as the evaluation judge (faithfulness / answer relevance). Defaults to the answer model,
 # but a different (ideally stronger) model reduces self-preference bias.
 JUDGE_MODEL  = os.getenv("JUDGE_MODEL", GEMINI_MODEL)
+GEMINI_FALLBACKS = tuple(m.strip() for m in os.getenv("MODEL_GEMINI_FALLBACK", "").split(",") if m.strip())
 
 
 def get_ads_token() -> str:

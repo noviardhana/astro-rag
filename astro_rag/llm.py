@@ -18,7 +18,7 @@ class LLMError(RuntimeError):
     """Raised when the Gemini call fails after all retries."""
 
 
-def generate_text(
+def _generate_once(
     prompt: str,
     model_name: str = cfg.GEMINI_MODEL,
     system_instruction: str | None = None,
@@ -55,7 +55,7 @@ def generate_text(
     raise LLMError("Gemini: percobaan ulang habis.")
 
 
-def stream_text(
+def _stream_once(
     prompt: str,
     model_name: str = cfg.GEMINI_MODEL,
     system_instruction: str | None = None,
@@ -93,6 +93,39 @@ def stream_text(
                 continue
             raise LLMError(str(e)) from e
     raise LLMError("Gemini: percobaan ulang habis.")
+
+def _candidates(model_name: str) -> list[str]:
+    return [model_name, *[m for m in cfg.GEMINI_FALLBACKS if m != model_name]]
+
+
+def generate_text(prompt: str, model_name: str = cfg.GEMINI_MODEL, **kwargs) -> str:
+    """Try `model_name`, then each fallback model, until one succeeds."""
+    last: LLMError | None = None
+    for m in _candidates(model_name):
+        try:
+            return _generate_once(prompt, m, **kwargs)
+        except LLMError as e:
+            last = e
+            log.warning(f"⚠️  Model {m} gagal ({e}); mencoba model cadangan...")
+    raise last
+
+
+def stream_text(prompt: str, model_name: str = cfg.GEMINI_MODEL, **kwargs) -> Iterator[str]:
+    """Like generate_text, but only falls back before the first piece has been yielded."""
+    last: LLMError | None = None
+    for m in _candidates(model_name):
+        started = False
+        try:
+            for piece in _stream_once(prompt, m, **kwargs):
+                started = True
+                yield piece
+            return
+        except LLMError as e:
+            if started:
+                raise
+            last = e
+            log.warning(f"⚠️  Model {m} gagal ({e}); mencoba model cadangan...")
+    raise last
 
 
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
