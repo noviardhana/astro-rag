@@ -449,7 +449,8 @@ def run_evaluation(
     summary = summarize(retrieval_df, answers_df)
     summary["config"] = {"mode": mode, "hybrid": hybrid, "rerank": rerank, "n_results": n_results,
                          "judge": judge and mode != "retrieval", "judge_model": judge_model,
-                         "embed_model": cfg.EMBED_MODEL_NAME, "questions": len(items)}
+                         "embed_model": cfg.EMBED_MODEL_NAME, "rerank_model": cfg.RERANK_MODEL_NAME, 
+                         "answer_model": cfg.GEMINI_MODEL, "questions": len(items)}
     summary_path = sibling_path(output, "_summary", ".json")
     summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     print_summary(summary)
