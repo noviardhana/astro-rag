@@ -14,7 +14,7 @@ from urllib.parse import quote
 import streamlit as st
 
 from astro_rag import config as cfg
-from astro_rag.logging_setup import setup_logging
+from astro_rag.config import setup_logging
 from astro_rag.search_types import SearchFilters
 from astro_rag.testset import example_questions
 
@@ -87,7 +87,7 @@ def history_pairs(messages: list[dict]) -> list[tuple[str, str]]:
 
 def render_actions(index: int, msg: dict) -> None:
     """BibTeX export and thumbs up / down for one assistant message."""
-    from astro_rag.bibtex import export_bibtex
+    from astro_rag.ads import export_bibtex
     from astro_rag.feedback import log_feedback
 
     cols = st.columns([2, 1, 1, 6])
@@ -124,10 +124,10 @@ def render_actions(index: int, msg: dict) -> None:
 @st.cache_resource(show_spinner="Menyiapkan database RAG...")
 def load_collection():
     from huggingface_hub import snapshot_download
-    from astro_rag.bm25 import get_bm25_index
-    from astro_rag.embedding import get_embed_model
+    from astro_rag.retrieval import get_bm25_index
+    from astro_rag.indexing import get_embed_model
     from astro_rag.pipeline import run_index
-    from astro_rag.vector_store import CollectionMissing, get_collection
+    from astro_rag.indexing import CollectionMissing, get_collection
 
     try:
         collection = get_collection()

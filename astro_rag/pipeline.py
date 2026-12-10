@@ -20,7 +20,7 @@ def run_collect(
     cache_dir: Path = cfg.ADS_CACHE_DIR,
 ) -> Path:
     """Stage 1: NASA ADS -> per-window cache -> CSV. Incremental unless `refresh` is set."""
-    from .ads_client import collect_astronomy_data, save_dataset
+    from .ads import collect_astronomy_data, save_dataset
 
     df = collect_astronomy_data(cfg.get_ads_token(), rows_per_period=rows_per_period,
                                 year_from=year_from, year_to=year_to,
@@ -48,7 +48,7 @@ def run_fulltext(
 
     Resumable: ids already resolved and papers already downloaded are skipped.
     """
-    from .ads_client import load_dataset, resolve_arxiv_ids
+    from .ads import load_dataset, resolve_arxiv_ids
     from .fulltext import (fetch_fulltexts, load_arxiv_ids, load_status, save_arxiv_ids,
                            select_papers)
 
@@ -82,9 +82,9 @@ def run_citations(
     Only papers without a saved count are queried unless `refresh` is set (counts change over time).
     With `update_index`, the counts are also written into the existing ChromaDB chunks, no re-embedding.
     """
-    from .ads_client import load_dataset
-    from .citation_counts import fetch_citation_counts, load_counts, save_counts
-    from .vector_store import get_collection, refresh_citation_metadata
+    from .ads import load_dataset
+    from .ads import fetch_citation_counts, load_counts, save_counts
+    from .indexing import get_collection, refresh_citation_metadata
 
     df = load_dataset(input_path)
     counts = load_counts()
@@ -118,13 +118,13 @@ def run_index(
     not indexed yet, so adding a few new papers does not re-embed the whole corpus.
     `with_fulltext=True` also indexes cached arXiv full texts (see `run_fulltext`).
     """
-    from .ads_client import load_dataset
-    from .citation_counts import load_counts
-    from .chunking import SECTION_ABSTRACT, SECTION_FULLTEXT, chunk_from_content
-    from .embedding import embed_chunks
+    from .ads import load_dataset
+    from .ads import load_counts
+    from .indexing import SECTION_ABSTRACT, SECTION_FULLTEXT, chunk_from_content
+    from .indexing import embed_chunks
     from .fulltext import load_arxiv_ids, load_fulltext
-    from .preprocessing import prepare_dataframe
-    from .vector_store import CollectionMissing, get_collection, indexed_keys, store_to_chroma
+    from .indexing import prepare_dataframe
+    from .indexing import CollectionMissing, get_collection, indexed_keys, store_to_chroma
 
     existing: set[tuple[str, str]] = set()
     if update:

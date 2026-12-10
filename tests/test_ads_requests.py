@@ -1,6 +1,6 @@
 import requests
 
-from astro_rag import ads_client as ads
+from astro_rag import ads
 
 
 def http_error(status):

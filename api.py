@@ -16,8 +16,8 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from astro_rag import config as cfg
-from astro_rag.citations import check_citations
-from astro_rag.logging_setup import setup_logging
+from astro_rag.rag import check_citations
+from astro_rag.config import setup_logging
 from astro_rag.search_types import SearchFilters
 
 log = logging.getLogger(__name__)
@@ -89,7 +89,7 @@ def create_app(
             if get_collection is not None:
                 state["collection"] = get_collection()
             else:
-                from astro_rag.vector_store import get_collection as load
+                from astro_rag.indexing import get_collection as load
                 try:
                     state["collection"] = load()
                 except RuntimeError as e:        # CollectionMissing or an index built by another version
@@ -162,7 +162,7 @@ def create_app(
         """BibTeX entries from the NASA ADS export service."""
         run = bibtex_fn
         if run is None:
-            from astro_rag.bibtex import export_bibtex as run
+            from astro_rag.ads import export_bibtex as run
         try:
             return run(cfg.get_ads_token(), req.bibcodes)
         except EnvironmentError as e:

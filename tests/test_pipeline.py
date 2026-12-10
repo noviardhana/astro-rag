@@ -5,7 +5,7 @@ import pytest
 from astro_rag import evaluation, fulltext as ft, pipeline
 from astro_rag.rag import GENERATION_ERROR, NO_INFO_ANSWER, RagAnswer, Source
 from astro_rag.testset import EvalItem
-from astro_rag.vector_store import get_collection, indexed_keys
+from astro_rag.indexing import get_collection, indexed_keys
 
 ABSTRACT = "Dark energy and the accelerated expansion of the universe are studied with supernovae. " * 3
 
@@ -24,7 +24,7 @@ def write_dataset(path, bibcodes):
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    import astro_rag.embedding as emb
+    import astro_rag.indexing as emb
     monkeypatch.setattr(emb, "embed_chunks", fake_embed)
     monkeypatch.setattr(ft.cfg, "FULLTEXT_DIR", tmp_path / "ft")
     monkeypatch.setattr(ft.cfg, "ARXIV_IDS_PATH", tmp_path / "ids.json")
@@ -76,7 +76,7 @@ def make_rag(answers):
 
 
 def test_evaluate_answers_statuses_and_judge(monkeypatch):
-    from astro_rag.judge import FaithfulnessResult, RelevanceResult
+    from astro_rag.evaluation import FaithfulnessResult, RelevanceResult
     seen = {}
 
     def faith(answer, contexts, model):

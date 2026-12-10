@@ -75,7 +75,7 @@ def test_bibtex_and_feedback(tmp_path, monkeypatch):
 
 
 def test_missing_index_gives_503(tmp_path, monkeypatch):
-    from astro_rag import vector_store
+    from astro_rag import indexing as vector_store
     monkeypatch.setattr(vector_store, "get_collection",
                         lambda *a, **k: (_ for _ in ()).throw(vector_store.CollectionMissing("run index first")))
     client = TestClient(create_app(search_fn=lambda *a, **k: []))

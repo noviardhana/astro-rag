@@ -1,10 +1,10 @@
 import pandas as pd
 import pytest
 
-from astro_rag.ads_client import build_year_windows
-from astro_rag.chunking import _year_int, chunk_from_content
-from astro_rag.citations import check_citations, extract_citations
-from astro_rag.preprocessing import clean_text
+from astro_rag.ads import build_year_windows
+from astro_rag.indexing import _year_int, chunk_from_content
+from astro_rag.rag import check_citations, extract_citations
+from astro_rag.indexing import clean_text
 from astro_rag.retrieval import reciprocal_rank_fusion
 from astro_rag.search_types import SearchFilters
 

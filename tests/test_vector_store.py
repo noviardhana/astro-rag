@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from langchain_core.documents import Document
 
-from astro_rag.vector_store import CollectionMissing, get_collection, indexed_keys, store_to_chroma
+from astro_rag.indexing import CollectionMissing, get_collection, indexed_keys, store_to_chroma
 
 
 def doc(bibcode, section, text="x"):

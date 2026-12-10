@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from astro_rag import fulltext as ft
-from astro_rag.ads_client import extract_arxiv_id
+from astro_rag.ads import extract_arxiv_id
 
 
 def test_extract_arxiv_id_variants():

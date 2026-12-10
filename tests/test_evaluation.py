@@ -4,7 +4,7 @@ import math
 import pandas as pd
 import pytest
 
-from astro_rag import judge, retrieval_eval as re_
+from astro_rag import evaluation as judge, evaluation as re_
 from astro_rag.evaluation import sibling_path, summarize
 from astro_rag.llm import parse_json_response
 from astro_rag.search_types import Hit

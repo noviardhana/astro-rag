@@ -8,15 +8,15 @@ import pytest
 import requests
 from langchain_core.documents import Document
 
-from astro_rag import ads_client as ads, bibtex, config as cfg, conversation, feedback, rag
-from astro_rag import citation_counts as cc, pipeline
-from astro_rag.bm25 import BM25Index
-from astro_rag.chunking import chunk_from_content
+from astro_rag import ads, ads as bibtex, config as cfg, rag as conversation, feedback, rag
+from astro_rag import ads as cc, pipeline
+from astro_rag.retrieval import BM25Index
+from astro_rag.indexing import chunk_from_content
 from astro_rag.llm import LLMError
-from astro_rag.logging_setup import setup_logging
+from astro_rag.config import setup_logging
 from astro_rag.retrieval import apply_boosts
 from astro_rag.search_types import Hit, SearchFilters
-from astro_rag.vector_store import refresh_citation_metadata, store_to_chroma
+from astro_rag.indexing import refresh_citation_metadata, store_to_chroma
 
 
 def hit(hid, rerank=None, rrf=0.0, year=2000, cites=0):
@@ -125,7 +125,7 @@ def test_run_citations_fetches_only_missing_and_survives_missing_index(tmp_path,
     asked = []
     monkeypatch.setattr(cc, "fetch_citation_counts", lambda token, todo, **k: asked.append(todo) or {b: 9 for b in todo})
     monkeypatch.setattr(cfg, "get_ads_token", lambda: "tok")
-    import astro_rag.vector_store as vs
+    import astro_rag.indexing as vs
     monkeypatch.setattr(vs, "get_collection", lambda *a, **k: (_ for _ in ()).throw(vs.CollectionMissing("none")))
     assert pipeline.run_citations(csv) == {"A": 1, "B": 9}
     assert asked == [["B"]]

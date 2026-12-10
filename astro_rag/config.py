@@ -1,16 +1,14 @@
-"""Central configuration: paths, constants, ADS topics, and (lazy) API clients.
-
-Importing this module does NOT load any model or call any API. API keys are only
-checked when they are actually needed (get_ads_token / get_gemini_client).
-"""
+"""Konfigurasi dan logging."""
 from __future__ import annotations
 
+import logging
 import os
+import sys
 from datetime import datetime
+from dotenv import load_dotenv
 from functools import lru_cache
 from pathlib import Path
 
-from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
@@ -150,3 +148,28 @@ def get_gemini_client():
     if not api_key:
         raise EnvironmentError("GEMINI_API_KEY tidak ditemukan. Isi file .env (lihat .env.example).")
     return genai.Client(api_key=api_key)
+
+
+# ===== logging_setup ==================================================
+# Logging configuration shared by the CLI, the Streamlit app and the API.
+#
+# Library modules only call `logging.getLogger(__name__)`; this module attaches one stream handler to
+# the `astro_rag` logger. The format is the bare message, so console output looks the same as before
+# (the messages already carry their own emoji). Set `LOG_LEVEL` (DEBUG, INFO, WARNING, ...) to change the
+# verbosity; the default is INFO.
+LOGGER_NAME = "astro_rag"
+_FORMAT = "%(message)s"
+
+
+def setup_logging(level: int | str | None = None, stream=None) -> logging.Logger:
+    """Configure the `astro_rag` logger once (safe to call repeatedly) and return it."""
+    logger = logging.getLogger(LOGGER_NAME)
+    level = level or os.getenv("LOG_LEVEL", "INFO")
+    logger.setLevel(level.upper() if isinstance(level, str) else level)
+    if not any(getattr(h, "_astro_rag", False) for h in logger.handlers):
+        handler = logging.StreamHandler(stream or sys.stdout)
+        handler.setFormatter(logging.Formatter(_FORMAT))
+        handler._astro_rag = True           # marker so repeated calls do not add duplicate handlers
+        logger.addHandler(handler)
+        logger.propagate = False
+    return logger

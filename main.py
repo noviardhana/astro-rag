@@ -20,7 +20,8 @@ import sys
 from pathlib import Path
 
 from astro_rag import config as cfg
-from astro_rag.logging_setup import setup_logging
+from astro_rag.config import setup_logging
+
 
 
 def _add_retrieval_args(p: argparse.ArgumentParser, with_filters: bool = True) -> None:
@@ -155,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
 
     elif args.command == "search":
         from astro_rag.retrieval import retrieve
-        from astro_rag.vector_store import get_collection
+        from astro_rag.indexing import get_collection
         hits = retrieve(args.query, get_collection(), filters=_filters(args),
                         hybrid=not args.no_hybrid, rerank=not args.no_rerank,
                         recency_weight=args.recency, citation_weight=args.citation_weight)
@@ -172,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
 
     elif args.command == "ask":
         from astro_rag.rag import generate_answer_with_rag
-        from astro_rag.vector_store import get_collection
+        from astro_rag.indexing import get_collection
         result = generate_answer_with_rag(
             args.question, get_collection(), n_results=args.n_results, filters=_filters(args),
             hybrid=not args.no_hybrid, rerank=not args.no_rerank,
@@ -180,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(result)
         if args.bibtex and result.sources:
-            from astro_rag.bibtex import export_bibtex
+            from astro_rag.ads import export_bibtex
             bib = export_bibtex(cfg.get_ads_token(), [s.bibcode for s in result.sources])
             args.bibtex.parent.mkdir(parents=True, exist_ok=True)
             args.bibtex.write_text(bib, encoding="utf-8")
@@ -202,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
 
     elif args.command == "evaluate":
         from astro_rag.evaluation import run_evaluation
-        from astro_rag.vector_store import get_collection
+        from astro_rag.indexing import get_collection
         run_evaluation(get_collection(), mode=args.mode, testset_path=args.testset, limit=args.limit,
                        n_results=args.n_results, hybrid=not args.no_hybrid, rerank=not args.no_rerank,
                        judge=not args.no_judge, judge_model=args.judge_model, delay=args.delay,

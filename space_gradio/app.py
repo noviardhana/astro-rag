@@ -18,7 +18,7 @@ from urllib.parse import quote
 import gradio as gr
 
 from astro_rag import config as cfg
-from astro_rag.logging_setup import setup_logging
+from astro_rag.config import setup_logging
 from astro_rag.search_types import SearchFilters
 from astro_rag.testset import example_questions
 
@@ -34,9 +34,9 @@ _cache: dict = {}
 def load_collection():
     """Open ChromaDB and warm the models once per process (the first question is not slow afterwards)."""
     if "collection" not in _cache:
-        from astro_rag.bm25 import get_bm25_index
-        from astro_rag.embedding import get_embed_model
-        from astro_rag.vector_store import get_collection
+        from astro_rag.retrieval import get_bm25_index
+        from astro_rag.indexing import get_embed_model
+        from astro_rag.indexing import get_collection
 
         collection = get_collection()
         get_embed_model()
@@ -146,7 +146,7 @@ def on_like(meta, evt: gr.LikeData):
 
 def make_bibtex(meta):
     """BibTeX of the most recent answer's sources, as a downloadable file."""
-    from astro_rag.bibtex import export_bibtex
+    from astro_rag.ads import export_bibtex
 
     if not meta:
         gr.Warning("Belum ada jawaban.")

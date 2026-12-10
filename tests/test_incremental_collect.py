@@ -3,8 +3,8 @@ from datetime import date
 import pandas as pd
 import requests
 
-from astro_rag import ads_cache as cache
-from astro_rag.ads_client import collect_astronomy_data
+from astro_rag import ads as cache
+from astro_rag.ads import collect_astronomy_data
 
 TODAY = date(2026, 12, 2)
 TOPICS = {"cosmology": "q1", "high_energy": "q2"}
