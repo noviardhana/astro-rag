@@ -95,6 +95,8 @@ def _stream_once(
     raise LLMError("Gemini: percobaan ulang habis.")
 
 def _candidates(model_name: str) -> list[str]:
+    if model_name != cfg.GEMINI_MODEL:      # judge tidak punya cadangan
+        return [model_name]
     return [model_name, *[m for m in cfg.GEMINI_FALLBACKS if m != model_name]]
 
 
