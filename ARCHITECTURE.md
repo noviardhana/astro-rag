@@ -41,13 +41,13 @@ evaluate:  retrieval metrics (no LLM)  +  answer quality (LLM judge)  +  citatio
 
 | Group | Module | Role |
 |---|---|---|
-| Config | `config.py` | paths, constants, ADS topics, lazy API clients, logging setup |
+| Config | `config.py` | paths, constants, ADS topics, model names, lazy API clients, logging setup |
 | Collect | `ads.py` | Stage 1: ADS per decade, incremental cache, arXiv id lookup, citation counts, BibTeX export |
 | | `fulltext.py` | optional arXiv PDF → clean text, cached, resumable |
 | Index | `indexing.py` | Stages 2–5: cleaning, chunking, embedding (E5), ChromaDB with model/schema check |
 | Retrieve | `search_types.py` | `SearchFilters`, `Hit`, `to_int` |
 | | `retrieval.py` | Stage 6a: dense + BM25 → RRF → rerank → boosts |
-| Answer | `llm.py` | Gemini wrapper (retries, JSON mode, streaming) |
+| Answer | `llm.py` | Gemini wrapper (retries, fallback models, JSON mode, streaming) |
 | | `rag.py` | Stage 6b: follow-up rewriting, prompt → Gemini, `[n]` citation check |
 | Evaluate | `testset.py` | load / validate test set |
 | | `evaluation.py` | Stage 7: retrieval metrics, LLM judge, writes CSV / JSON |
@@ -125,6 +125,7 @@ One JSON per (topic, year window) in `data/ads_cache/`:
 - Gemini, temperature 0, JSON output
 - **Faithfulness**: share of factual claims supported by the retrieved excerpts (judge sees what the generator saw)
 - **Answer relevancy**: 1–5, rescaled to 0–1
+- The judge never switches to a fallback model, so all scores come from `JUDGE_MODEL`
 
 ### 3. Answer hygiene
 

@@ -98,7 +98,7 @@ CHUNK_OVERLAP    = 150
 MIN_CONTENT_LEN  = 100                      # shorter content is dropped
 # MULTILINGUAL embedding model (Indonesian <-> English). Override with the EMBED_MODEL_NAME env var,
 # e.g. "BAAI/bge-m3" (more accurate, much larger). Changing the model REQUIRES re-running `python main.py index`.
-EMBED_MODEL_NAME = os.getenv("EMBED_MODEL_NAME", "intfloat/multilingual-e5-small")
+EMBED_MODEL_NAME = os.getenv("EMBED_MODEL_NAME") or "intfloat/multilingual-e5-small"
 EMBED_BATCH_SIZE = 64
 COLLECTION_NAME  = "astro_paper"
 INDEX_VERSION    = "4"                      # bump when the index schema changes (v3: `section`, `arxiv_id`, new chunk ids; v4: `citation_count`)
@@ -108,7 +108,7 @@ INDEX_VERSION    = "4"                      # bump when the index schema changes
 # ─────────────────────────────────────────────
 # Multilingual cross-encoder (mMARCO, covers Indonesian). A more accurate but heavier alternative:
 # "BAAI/bge-reranker-v2-m3".  Override with the RERANK_MODEL_NAME env var.
-RERANK_MODEL_NAME = os.getenv("RERANK_MODEL_NAME", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")
+RERANK_MODEL_NAME = os.getenv("RERANK_MODEL_NAME") or "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
 DENSE_CANDIDATES  = 30                      # candidate chunks from semantic search
 BM25_CANDIDATES   = 30                      # candidate chunks from BM25 (keywords)
 FUSED_CANDIDATES  = 30                      # candidates after RRF fusion -> fed to the reranker
@@ -120,10 +120,10 @@ HISTORY_TURNS    = 3                        # previous turns used to rewrite a f
 # ─────────────────────────────────────────────
 # LLM (Gemini)
 # ─────────────────────────────────────────────
-GEMINI_MODEL = os.getenv("MODEL_GEMINI", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("MODEL_GEMINI") or "gemini-3.8-flash"
 # Model used as the evaluation judge (faithfulness / answer relevance). Defaults to the answer model,
 # but a different (ideally stronger) model reduces self-preference bias.
-JUDGE_MODEL  = os.getenv("JUDGE_MODEL", GEMINI_MODEL)
+JUDGE_MODEL  = os.getenv("JUDGE_MODEL") or GEMINI_MODEL
 GEMINI_FALLBACKS = tuple(m.strip() for m in os.getenv("MODEL_GEMINI_FALLBACK", "").split(",") if m.strip())
 
 
