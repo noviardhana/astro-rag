@@ -4,6 +4,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
+def to_int(value) -> int:
+    """Angka metadata (tahun, jumlah sitasi) sebagai int >= 0; 0 jika kosong atau tidak valid."""
+    try:
+        return max(0, int(float(value or 0)))
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
 @dataclass(frozen=True)
 class SearchFilters:
     """Search filter: topic, year range (inclusive) and/or a minimum citation count."""

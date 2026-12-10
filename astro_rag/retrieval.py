@@ -10,7 +10,7 @@ from datetime import date
 from functools import lru_cache
 from . import config as cfg
 from .indexing import embed_query
-from .search_types import Hit, SearchFilters
+from .search_types import Hit, SearchFilters, to_int
 
 log = logging.getLogger(__name__)
 
@@ -51,8 +51,8 @@ class BM25Index:
         n = len(ids)
 
         self.topics = np.array([str(m.get("topic", "")) for m in metas], dtype=object)
-        self.years = np.array([self._year(m) for m in metas], dtype=np.int64)
-        self.citations = np.array([self._count(m) for m in metas], dtype=np.int64)
+        self.years = np.array([to_int(m.get("year")) for m in metas], dtype=np.int64)
+        self.citations = np.array([to_int(m.get("citation_count")) for m in metas], dtype=np.int64)
         self.doc_len = np.zeros(n, dtype=np.float32)
 
         raw: dict[str, tuple[list[int], list[int]]] = {}
@@ -69,20 +69,6 @@ class BM25Index:
                          for t, (ix, tf) in raw.items()}
         self.idf = {t: math.log(1.0 + (n - len(ix) + 0.5) / (len(ix) + 0.5))
                     for t, (ix, _) in raw.items()}
-
-    @staticmethod
-    def _year(meta: dict) -> int:
-        try:
-            return int(float(meta.get("year") or 0))
-        except (TypeError, ValueError):
-            return 0
-
-    @staticmethod
-    def _count(meta: dict) -> int:
-        try:
-            return int(float(meta.get("citation_count") or 0))
-        except (TypeError, ValueError):
-            return 0
 
     def _mask(self, filters: SearchFilters) -> np.ndarray:
         mask = np.ones(len(self.ids), dtype=bool)
@@ -223,13 +209,6 @@ def reciprocal_rank_fusion(
     return fused
 
 
-def _meta_int(meta: dict, key: str) -> int:
-    try:
-        return max(0, int(float(meta.get(key) or 0)))
-    except (TypeError, ValueError):
-        return 0
-
-
 def apply_boosts(
     hits: list[Hit],
     recency_weight: float = 0.0,
@@ -257,12 +236,12 @@ def apply_boosts(
 
     base = [h.rerank_score if h.rerank_score is not None else h.rrf_score for h in hits]
     lo, hi = min(base), max(base)
-    cites = [math.log1p(_meta_int(h.meta, "citation_count")) for h in hits]
+    cites = [math.log1p(to_int(h.meta.get("citation_count"))) for h in hits]
     top_cites = max(cites)
 
     for h, b, c in zip(hits, base, cites):
         relevance = (b - lo) / (hi - lo) if hi > lo else 1.0
-        year = _meta_int(h.meta, "year")
+        year = to_int(h.meta.get("year"))
         h.recency_score = 0.5 ** (max(0, current_year - year) / half_life) if year > 0 else 0.0
         h.authority_score = c / top_cites if top_cites > 0 else 0.0
         h.final_score = relevance + recency_weight * h.recency_score + citation_weight * h.authority_score

@@ -13,7 +13,6 @@ import inspect
 import logging
 import os
 import tempfile
-from urllib.parse import quote
 
 import gradio as gr
 
@@ -45,17 +44,13 @@ def load_collection():
     return _cache["collection"]
 
 
-def ads_url(bibcode: str) -> str:
-    return f"https://ui.adsabs.harvard.edu/abs/{quote(bibcode, safe='')}/abstract"
-
-
 def sources_markdown(sources) -> str:
     """The numbered source list appended under an answer."""
     lines = []
     for i, s in enumerate(sources, 1):
         year = f" ({s.year})" if s.year else ""
         cites = f" · {s.citation_count:,} sitasi" if s.citation_count else ""
-        lines.append(f"**[{i}]** [{s.title}]({ads_url(s.bibcode)}){year} — {s.pub}{cites}  \n`{s.bibcode}`")
+        lines.append(f"**[{i}]** [{s.title}]({s.url}){year} — {s.pub}{cites}  \n`{s.bibcode}`")
     return "\n\n---\n**📚 Sumber**\n\n" + "\n\n".join(lines)
 
 

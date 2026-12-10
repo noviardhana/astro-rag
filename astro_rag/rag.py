@@ -9,7 +9,7 @@ from urllib.parse import quote
 from . import config as cfg
 from .llm import LLMError, generate_text, stream_text
 from .retrieval import retrieve
-from .search_types import SearchFilters
+from .search_types import SearchFilters, to_int
 
 log = logging.getLogger(__name__)
 
@@ -215,20 +215,6 @@ class RagAnswer:
         return f"{self.answer}\n\n=== SOURCES USED ===\n{src}"
 
 
-def _year(meta: dict) -> int:
-    try:
-        return int(float(meta.get("year") or 0))
-    except (TypeError, ValueError):
-        return 0
-
-
-def _count(meta: dict) -> int:
-    try:
-        return max(0, int(float(meta.get("citation_count") or 0)))
-    except (TypeError, ValueError):
-        return 0
-
-
 def retrieve_and_augment_prompt(
     query_text: str,
     collection,
@@ -270,7 +256,7 @@ def retrieve_and_augment_prompt(
         m = paper["meta"]
         context = " [...] ".join(paper["chunks"])
         src = Source(m.get("bibcode", "N/A"), m.get("title", "Unknown Title"),
-                     m.get("pub", "Unknown Journal"), _year(m), context, _count(m))
+                     m.get("pub", "Unknown Journal"), to_int(m.get("year")), context, to_int(m.get("citation_count")))
         sources.append(src)
         parts.append(
             f"[{i}] {src.title} ({src.year or 'Unknown'}) — {src.pub}\n"

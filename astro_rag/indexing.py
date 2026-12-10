@@ -13,6 +13,7 @@ from pathlib import Path
 from tqdm import tqdm
 from typing import TYPE_CHECKING
 from . import config as cfg
+from .search_types import to_int
 
 log = logging.getLogger(__name__)
 
@@ -81,10 +82,7 @@ def _meta_str(value) -> str:
 
 def _year_int(value) -> int:
     """Year as int (so ChromaDB can filter it numerically); 0 if invalid."""
-    try:
-        year = int(float(value))
-    except (TypeError, ValueError):
-        return 0
+    year = to_int(value)
     return year if 1000 <= year <= 3000 else 0
 
 
@@ -93,16 +91,8 @@ def _meta_value(column: str, value):
     if column == "year":
         return _year_int(value)
     if column == "citation_count":
-        return _count_int(value)
+        return to_int(value)
     return _meta_str(value)
-
-
-def _count_int(value) -> int:
-    """Citation count as a non-negative int (so ChromaDB can filter it numerically); 0 if invalid."""
-    try:
-        return max(0, int(float(value)))
-    except (TypeError, ValueError):
-        return 0
 
 
 def chunk_from_content(

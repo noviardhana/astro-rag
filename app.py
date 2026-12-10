@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import hmac
 import os
-from urllib.parse import quote
 
 import streamlit as st
 
@@ -49,11 +48,6 @@ ALL_TOPICS = "Semua topik"
 # ─────────────────────────────────────────────
 # Helpers
 # ─────────────────────────────────────────────
-def ads_url(bibcode: str) -> str:
-    """Link to the paper's page on NASA ADS."""
-    return f"https://ui.adsabs.harvard.edu/abs/{quote(bibcode, safe='')}/abstract"
-
-
 def safe_md(text: str) -> str:
     """Escape '$' so Streamlit does not treat it as LaTeX math."""
     return text.replace("$", r"\$")
@@ -70,7 +64,7 @@ def render_sources(sources) -> None:
         for i, s in enumerate(sources, 1):
             year = f" ({s.year})" if s.year else ""
             cites = f" · {s.citation_count:,} sitasi" if s.citation_count else ""
-            st.markdown(f"**[{i}]** [{safe_md(s.title)}]({ads_url(s.bibcode)}){year} — {safe_md(s.pub)}{cites}  \n`{s.bibcode}`")
+            st.markdown(f"**[{i}]** [{safe_md(s.title)}]({s.url}){year} — {safe_md(s.pub)}{cites}  \n`{s.bibcode}`")
 
 
 def history_pairs(messages: list[dict]) -> list[tuple[str, str]]:
