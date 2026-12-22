@@ -1,4 +1,14 @@
-# Research Navigator for Astronomy
+<div align="center">
+
+# 🔭 Research Navigator for Astronomy
+
+![Data](https://img.shields.io/badge/Data-NASA_ADS-0B3D91?logo=nasa&logoColor=white)
+![Vector DB](https://img.shields.io/badge/Vector_DB-ChromaDB-FF6F61)
+![LLM](https://img.shields.io/badge/LLM-Gemini-8E75B2?logo=googlegemini&logoColor=white)
+![UI](https://img.shields.io/badge/UI-Streamlit_/_Gradio-FF4B4B?logo=streamlit&logoColor=white)
+![API](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
+
+</div>
 
 RAG assistant for astronomy papers: **NASA ADS (1950–now) → ChromaDB → Gemini** answers with `[n]` citations.
 
@@ -6,18 +16,23 @@ RAG assistant for astronomy papers: **NASA ADS (1950–now) → ChromaDB → Gem
 - Questions in Indonesian or English
 - Pipeline, modules and evaluation details: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 
-## Contents
+---
 
-- [Setup](#setup)
-- [Run](#run)
-- [Key options](#key-options-search--ask)
-- [Gemini fallback models](#gemini-fallback-models)
-- [Evaluate](#evaluate)
-- [Deploy to Hugging Face Spaces](#deploy-to-hugging-face-spaces)
-- [Notes](#notes)
-- [Troubleshooting](#troubleshooting)
+<details>
+<summary><b>📚 Table of contents</b></summary>
 
-## Setup
+- [Setup](#-setup)
+- [Run](#-run)
+- [Key options](#-key-options-search--ask)
+- [Gemini fallback models](#-gemini-fallback-models)
+- [Evaluate](#-evaluate)
+- [Deploy to Hugging Face Spaces](#-deploy-to-hugging-face-spaces)
+- [Notes](#-notes)
+- [Troubleshooting](#-troubleshooting)
+
+</details>
+
+## ⚙️ Setup
 
 **1. Create and activate venv**
 
@@ -37,6 +52,9 @@ python -m pip install -r requirements-dev.txt   # tests only
 
 **3. Configure:** copy `.env.example` to `.env` and fill in:
 
+<details>
+<summary><b>Show environment variables</b></summary>
+
 | Variable | Required |
 |---|---|
 | `NASA_ADS_API` | Yes |
@@ -47,7 +65,9 @@ python -m pip install -r requirements-dev.txt   # tests only
 | `EMBED_MODEL_NAME` | No |
 | `RERANK_MODEL_NAME` | No |
 
-## Run
+</details>
+
+## 🚀 Run
 
 ### Build the index
 
@@ -99,7 +119,7 @@ python main.py ask "What evidence supports dark matter?" -n 5 --year-from 2000
 | REST API | `uvicorn api:app --port 8000` | http://localhost:8000/docs |
 | Docker | `docker compose up --build` | app `:8501`, API `:8000` |
 
-## Key options (`search` / `ask`)
+## 🎛️ Key options (`search` / `ask`)
 
 | Option | Description |
 |---|---|
@@ -110,7 +130,7 @@ python main.py ask "What evidence supports dark matter?" -n 5 --year-from 2000
 | `--no-hybrid` / `--no-rerank` | Disable BM25 / reranker |
 | `--bibtex FILE` (`ask`) | Export cited papers |
 
-## Gemini fallback models
+## 🔁 Gemini fallback models
 
 If the default model (`MODEL_GEMINI`) fails, the models in `MODEL_GEMINI_FALLBACK` (comma-separated, in `.env`) are tried in order. Empty by default (no fallback).
 
@@ -122,7 +142,7 @@ MODEL_GEMINI_FALLBACK=gemini-3.5-flash-lite,gemini-3.1-flash-lite
 - No fallback for the evaluation judge, or when you pick a different model.
 - Streaming switches models only before the first text appears.
 
-## Evaluate
+## 🧪 Evaluate
 
 | Task | Command |
 |---|---|
@@ -132,7 +152,7 @@ MODEL_GEMINI_FALLBACK=gemini-3.5-flash-lite,gemini-3.1-flash-lite
 
 Output: `data/evaluation_results*.csv` and `_summary.json`.
 
-## Deploy to Hugging Face Spaces
+## ☁️ Deploy to Hugging Face Spaces
 
 > **Warning:** Not verified on a live Space; storage is ephemeral.
 
@@ -143,7 +163,7 @@ Output: `data/evaluation_results*.csv` and `_summary.json`.
 5. Build: `python deploy/make_space.py` (or `--sdk gradio`).
 6. Upload: `hf upload YOUR_USER/YOUR_SPACE ./space . --repo-type=space`
 
-## Notes
+## 📝 Notes
 
 > **Security**
 > - The API has no auth or rate limit; put it behind a reverse proxy.
@@ -154,7 +174,10 @@ Output: `data/evaluation_results*.csv` and `_summary.json`.
 - Don't run `index` while the app/API is serving.
 - Live services (ADS `entdate`, BibTeX export, arXiv, Gemini streaming) were not tested live.
 
-## Troubleshooting
+## 🔧 Troubleshooting
+
+<details>
+<summary><b>Show common problems</b></summary>
 
 | Symptom | Fix |
 |---|---|
@@ -167,3 +190,5 @@ Output: `data/evaluation_results*.csv` and `_summary.json`.
 | Gemini 429 / 503 | Auto-retried 3×, then fallback models; wait, or raise `--delay` |
 | Gemini model not found (404) | Set a current model in `MODEL_GEMINI` |
 | Many arXiv errors | Raise `--delay`, use `--retry-failed` |
+
+</details>

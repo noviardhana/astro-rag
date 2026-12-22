@@ -1,18 +1,31 @@
-# Architecture & Evaluation Details
+<div align="center">
+
+# 🏗️ Architecture & Evaluation Details
+
+![Retrieval](https://img.shields.io/badge/Retrieval-BM25_+_Dense_+_Rerank-0A66C2)
+![Embedding](https://img.shields.io/badge/Embedding-E5_multilingual-2ea44f)
+![Test set](https://img.shields.io/badge/Test_set-40_questions-6f42c1)
+
+</div>
 
 Companion to [`README.md`](README.md): pipeline, project structure, retrieval internals, and evaluation.
 
-## Contents
+---
 
-- [Pipeline](#pipeline)
-- [Project structure](#project-structure)
-- [Hybrid search & reranker](#hybrid-search--reranker)
-- [Recency & citation boosts](#recency--citation-boosts)
-- [Incremental collection](#incremental-collection)
-- [Full text](#full-text-arxiv-optional)
-- [Evaluation](#evaluation)
+<details>
+<summary><b>📚 Table of contents</b></summary>
 
-## Pipeline
+- [Pipeline](#-pipeline)
+- [Project structure](#-project-structure)
+- [Hybrid search & reranker](#-hybrid-search--reranker)
+- [Recency & citation boosts](#-recency--citation-boosts)
+- [Incremental collection](#-incremental-collection)
+- [Full text](#-full-text-arxiv-optional)
+- [Evaluation](#-evaluation)
+
+</details>
+
+## 🔀 Pipeline
 
 ### Collect and index
 
@@ -48,7 +61,7 @@ flowchart TD
 
 Retrieval metrics (no LLM) + answer quality (LLM judge) + citation check.
 
-## Project structure
+## 📁 Project structure
 
 ### Entry points and files
 
@@ -65,6 +78,9 @@ Retrieval metrics (no LLM) + answer quality (LLM judge) + citation check.
 
 ### `astro_rag/` modules
 
+<details>
+<summary><b>Show module list</b></summary>
+
 | Group | Module | Role |
 |---|---|---|
 | Config | `config.py` | Paths, constants, ADS topics, model names, lazy API clients, logging setup |
@@ -80,7 +96,9 @@ Retrieval metrics (no LLM) + answer quality (LLM judge) + citation check.
 | Other | `pipeline.py` | Orchestrates collect / fulltext / index / citations |
 | | `feedback.py` | 👍/👎 log (`data/feedback.jsonl`) |
 
-## Hybrid search & reranker
+</details>
+
+## 🔍 Hybrid search & reranker
 
 | Stage | Behavior |
 |---|---|
@@ -94,7 +112,7 @@ Retrieval metrics (no LLM) + answer quality (LLM judge) + citation check.
 - Prompt order: by relevance (`[1]` = most relevant) unless a boost is on.
 - BM25 matches exact words: for Indonesian questions it only helps with terms that stay English.
 
-## Recency & citation boosts
+## 📈 Recency & citation boosts
 
 Optional, off by default (`apply_boosts` in `retrieval.py`), applied after the reranker:
 
@@ -116,7 +134,7 @@ final = relevance + recency_weight × recency + citation_weight × authority
 - Citation counts live outside the ADS cache (they change over time): `python main.py citations [--refresh]`
 - Before running `citations`, every paper counts as 0.
 
-## Incremental collection
+## 📥 Incremental collection
 
 One JSON per (topic, year window) in `data/ads_cache/`:
 
@@ -132,7 +150,7 @@ One JSON per (topic, year window) in `data/ads_cache/`:
 - New calendar year → last window gets a new key and is fetched once in full.
 - `index --update` embeds only `(bibcode, section)` pairs not yet in ChromaDB.
 
-## Full text (arXiv, optional)
+## 📄 Full text (arXiv, optional)
 
 1. arXiv ids are resolved via ADS (batches of 50) → `data/arxiv_ids.json`; papers without a preprint are skipped.
 2. PDF is downloaded (3 s delay) and extracted with PyMuPDF.
@@ -144,7 +162,7 @@ One JSON per (topic, year window) in `data/ads_cache/`:
 - Full text is 50–100× longer than an abstract: start with `--limit` and a year/topic filter.
 - Two-column layouts and equations extract imperfectly.
 
-## Evaluation
+## 🧪 Evaluation
 
 `python main.py evaluate` measures three things separately, so regressions can be traced to a component.
 
@@ -203,9 +221,14 @@ Compare the three `_summary.json` files.
 
 ### Limitations
 
+<details>
+<summary><b>Show limitations</b></summary>
+
 - Keyword relevance is a proxy (deterministic and free, but not "best answer"); add `relevant_bibcodes` for key questions.
 - Relevance is judged on title + retrieved chunks, not the whole paper.
 - `nDCG@k` is computed within the retrieved pool: it measures ordering, not corpus coverage.
 - The LLM judge is not ground truth; if `JUDGE_MODEL` = answer model it favours its own style, so use a different, stronger model.
 - Gold answers are hand-written; embedding similarity measures closeness, not correctness.
 - A full `all` run makes ~3 Gemini calls per question (answer + 2 judge); watch rate limits (`--delay`, `--limit`).
+
+</details>
