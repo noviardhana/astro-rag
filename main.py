@@ -8,7 +8,7 @@ Examples:
     python main.py search "dark energy" --year-from 2010     # retrieval only (hybrid + reranker)
     python main.py ask "Apa itu energi gelap?"               # RAG question answering (Indonesian or English)
     python main.py ask "..." --recency 0.3 --min-citations 50 --bibtex refs.bib   # favour recent / cited papers
-    python main.py citations                                 # fetch ADS citation counts (then re-run index)
+    python main.py citations                                 # fetch ADS citation counts (also updates the index)
     python main.py feedback                                  # summary of 👍/👎 collected by the web app
     python main.py evaluate --mode retrieval                 # fast retrieval metrics, no LLM calls
     python main.py evaluate                                  # full evaluation (retrieval + LLM judge)

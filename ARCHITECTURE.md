@@ -72,7 +72,7 @@ Retrieval metrics (no LLM) + answer quality (LLM judge) + citation check.
 | `app_gradio.py` | Gradio app (Hugging Face Gradio Spaces) |
 | `api.py` | REST API (FastAPI) |
 | `Dockerfile`, `docker-compose.yml`, `deploy/` | Deployment (`deploy/`: Hugging Face Space) |
-| `requirements.txt`, `requirements-dev.txt`, `pytest.ini`, `.env.example` | Config and dependencies |
+| `requirements.txt`, `requirements-dev.txt`, `pytest.ini` | Config and dependencies |
 | `eval/testset.jsonl` | 40 evaluation questions (30 English, 10 Indonesian) |
 | `tests/` | Unit tests (no network, no model downloads) |
 

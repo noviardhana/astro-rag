@@ -130,7 +130,7 @@ GEMINI_FALLBACKS = tuple(m.strip() for m in os.getenv("MODEL_GEMINI_FALLBACK", "
 def get_ads_token() -> str:
     token = os.getenv("NASA_ADS_API")
     if not token:
-        raise EnvironmentError("NASA_ADS_API tidak ditemukan. Isi file .env (lihat .env.example).")
+        raise EnvironmentError("NASA_ADS_API tidak ditemukan. Isi file .env (lihat README.md).")
     return token
 
 
@@ -147,7 +147,7 @@ def get_gemini_client():
 
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise EnvironmentError("GEMINI_API_KEY tidak ditemukan. Isi file .env (lihat .env.example).")
+        raise EnvironmentError("GEMINI_API_KEY tidak ditemukan. Isi file .env (lihat README.md).")
     return genai.Client(api_key=api_key)
 
 

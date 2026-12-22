@@ -29,6 +29,7 @@ RAG assistant for astronomy papers: **NASA ADS (1950–now) → ChromaDB → Gem
 - [Deploy to Hugging Face Spaces](#-deploy-to-hugging-face-spaces)
 - [Notes](#-notes)
 - [Troubleshooting](#-troubleshooting)
+- [License](#-license)
 
 </details>
 
@@ -50,20 +51,37 @@ python -m pip install -r requirements.txt
 python -m pip install -r requirements-dev.txt   # tests only
 ```
 
-**3. Configure:** copy `.env.example` to `.env` and fill in:
+**3. Configure:** create a file named `.env` in the project root:
+
+```dotenv
+# Required
+NASA_ADS_API=your-nasa-ads-token
+GEMINI_API_KEY=your-gemini-api-key
+
+# Optional: remove the leading # and set a value to use
+# MODEL_GEMINI=
+# MODEL_GEMINI_FALLBACK=
+# JUDGE_MODEL=
+# EMBED_MODEL_NAME=
+# RERANK_MODEL_NAME=
+# LOG_LEVEL=
+```
+
+> Never commit `.env`: it contains your API keys.
 
 <details>
-<summary><b>Show environment variables</b></summary>
+<summary><b>Optional variable defaults</b></summary>
 
-| Variable | Required |
+| Variable | Default |
 |---|---|
-| `NASA_ADS_API` | Yes |
-| `GEMINI_API_KEY` | Yes |
-| `MODEL_GEMINI` | No |
-| `MODEL_GEMINI_FALLBACK` | No |
-| `JUDGE_MODEL` | No |
-| `EMBED_MODEL_NAME` | No |
-| `RERANK_MODEL_NAME` | No |
+| `MODEL_GEMINI` | `gemini-3.8-flash` |
+| `MODEL_GEMINI_FALLBACK` | empty (no fallback) |
+| `JUDGE_MODEL` | same as `MODEL_GEMINI` |
+| `EMBED_MODEL_NAME` | `intfloat/multilingual-e5-small` |
+| `RERANK_MODEL_NAME` | `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` |
+| `LOG_LEVEL` | `INFO` |
+
+Changing `EMBED_MODEL_NAME` requires re-running `index`.
 
 </details>
 
@@ -82,6 +100,8 @@ python main.py collect
 ```powershell
 python main.py index
 ```
+
+> `index` rebuilds the collection. Once you use full text, add `--fulltext` when rebuilding.
 
 **3. arXiv full text** *(optional)*
 
@@ -110,6 +130,12 @@ python main.py search "dark energy" -n 5 --topic cosmology --year-from 2010
 python main.py ask "What evidence supports dark matter?" -n 5 --year-from 2000
 ```
 
+**Feedback** (summary of 👍/👎 from the web app)
+
+```powershell
+python main.py feedback
+```
+
 ### Apps and API
 
 | Interface | Command | URL |
@@ -123,6 +149,7 @@ python main.py ask "What evidence supports dark matter?" -n 5 --year-from 2000
 
 | Option | Description |
 |---|---|
+| `-n N` | `search`: chunks shown (default 10); `ask`: source papers (default 5) |
 | `--topic` | `cosmology`, `stellar_physics`, `solar_system`, `galactic_astronomy`, `high_energy` |
 | `--year-from` / `--year-to` | Year range |
 | `--min-citations N` | Hard citation cut-off |
@@ -187,8 +214,12 @@ Output: `data/evaluation_results*.csv` and `_summary.json`.
 | `NASA_ADS_API tidak ditemukan` | Check `.env` |
 | Reranker fails to load | Retry, or use `--no-rerank` |
 | Citation counts all 0 | Run `citations` |
-| Gemini 429 / 503 | Auto-retried 3×, then fallback models; wait, or raise `--delay` |
+| Gemini 429 / 503 | Auto-retried 3×, then fallback models; wait, or raise `--delay` (`evaluate`) |
 | Gemini model not found (404) | Set a current model in `MODEL_GEMINI` |
 | Many arXiv errors | Raise `--delay`, use `--retry-failed` |
 
 </details>
+
+## 📜 License
+
+See [`LICENSE`](LICENSE).
